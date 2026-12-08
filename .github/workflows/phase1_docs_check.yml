@@ -1,0 +1,23 @@
+name: Phase 1 Docs Check
+
+on:
+  push:
+    branches: [ "**" ]
+  pull_request:
+    branches: [ "**" ]
+
+jobs:
+  verify-docs:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check required Phase 1 files exist
+        run: |
+          test -f README.md
+          test -f docs/ARCHITECTURE.md
+          test -f docs/SECURITY_AND_MONETIZATION.md
+          test -f docs/ROADMAP_PHASES.md
+          test -f docs/ANDROID_GITHUB_WORKFLOW.md
+          echo "All Phase 1 documentation files are present."
