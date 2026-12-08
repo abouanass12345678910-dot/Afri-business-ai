@@ -2,7 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../core/utils/currency_formatter.dart';
+import 'router/app_router.dart';
+import 'theme/app_theme.dart';
+
+/// Mode du thème sélectionné (système par défaut, clair ou sombre).
+final StateProvider<ThemeMode> themeModeProvider =
+    StateProvider<ThemeMode>((ref) => ThemeMode.system);
+
+/// Langue active : français (`fr`) par défaut, anglais (`en`) disponible.
+final StateProvider<Locale> localeProvider =
+    StateProvider<Locale>((ref) => const Locale('fr'));
 
 /// Racine de l'application AFRI BUSINESS AI.
 class AfriBusinessApp extends ConsumerWidget {
@@ -10,10 +19,14 @@ class AfriBusinessApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return MaterialApp(
+    final router = ref.watch(appRouterProvider);
+    final themeMode = ref.watch(themeModeProvider);
+    final locale = ref.watch(localeProvider);
+
+    return MaterialApp.router(
       title: 'AFRI BUSINESS AI',
       debugShowCheckedModeBanner: false,
-      locale: const Locale('fr'),
+      locale: locale,
       supportedLocales: const [
         Locale('fr'),
         Locale('en'),
@@ -23,36 +36,10 @@ class AfriBusinessApp extends ConsumerWidget {
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
-      theme: ThemeData(
-        useMaterial3: true,
-        colorSchemeSeed: const Color(0xFF0F766E),
-        brightness: Brightness.light,
-      ),
-      home: Scaffold(
-        appBar: AppBar(
-          title: const Text('AFRI BUSINESS AI'),
-        ),
-        body: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Text(
-                  'Phase 2 : Initialisation Flutter prête',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  'Exemple montant : ${CurrencyFormatter.formatFcfa(2000)}',
-                  style: const TextStyle(fontSize: 16),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
+      theme: AppTheme.lightTheme,
+      darkTheme: AppTheme.darkTheme,
+      themeMode: themeMode,
+      routerConfig: router,
     );
   }
 }
