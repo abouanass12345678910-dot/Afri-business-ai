@@ -1,0 +1,23 @@
+#### Fichier : `docs/SECURITY_AND_MONETIZATION.md`
+```markdown
+# Sécurité, Quotas IA et Monétisation
+
+## 1. Sécurité des données et des accès
+1. **Row Level Security (RLS) obligatoire :** activé sur toutes les tables métier dans PostgreSQL.
+2. **Isolation par entreprise (`company_id`) :** filtrage strict par appartenance de l'utilisateur authentifié (`auth.uid()`) à l'entreprise.
+3. **Validation des entrées :** validation côté client (formulaires Flutter) et côté serveur (contraintes SQL, triggers/Edge Functions).
+4. **Autorisations serveur :** les droits d'accès et changements d'état critiques sont vérifiés côté serveur, jamais uniquement dans l'UI.
+5. **Secrets côté serveur uniquement :** aucune clé API privée (IA, passerelle de paiement, service role) n'est stockée dans le code Dart ou le dépôt GitHub.
+
+## 2. Grille tarifaire et monétisation
+- **Free (0 FCFA/mois) :** accès de base, quotas IA restreints, affichage des publicités AdMob mobiles.
+- **Pro (2 000 FCFA/mois) :** suppression des publicités AdMob, quotas IA augmentés.
+- **Business (5 000 FCFA/mois) :** suppression des publicités AdMob, quotas IA supérieurs, outils avancés pour l'entreprise et la menuiserie.
+
+## 3. Règles de vérification des paiements et quotas IA
+- Le statut d'abonnement actif (`free`, `pro`, `business`) et la date d'expiration sont vérifiés **côté serveur**.
+- Avant chaque requête IA, le serveur contrôle :
+  1. l'authentification et l'appartenance à l'entreprise (`company_id`),
+  2. le plan actif vérifié côté serveur,
+  3. le quota IA restant pour la période en cours.
+- Si l'utilisateur possède un abonnement `Pro` ou `Business` valide côté serveur, le module publicitaire désactive l'affichage AdMob.
