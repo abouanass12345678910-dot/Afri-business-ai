@@ -3,15 +3,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  testWidgets('Affiche le titre et le montant formaté en FCFA',
+  testWidgets('Affiche AFRI BUSINESS AI et la navigation de Phase 3',
       (WidgetTester tester) async {
     await tester.pumpWidget(
       const ProviderScope(
         child: AfriBusinessApp(),
       ),
     );
+    await tester.pumpAndSettle();
 
     expect(find.text('AFRI BUSINESS AI'), findsOneWidget);
-    expect(find.text('Exemple montant : 2\u202f000 FCFA'), findsOneWidget);
+    expect(find.text('Tableau de bord'), findsWidgets);
   });
 }
