@@ -2,8 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../app/l10n/app_strings.dart';
 import '../../app/app.dart';
+import '../../app/l10n/app_strings.dart';
+import '../../features/auth/presentation/providers/auth_providers.dart';
 
 /// Scaffold responsive avec barre inférieure sur mobile et rail latéral sur grand écran.
 class MainScaffold extends ConsumerWidget {
@@ -72,6 +73,16 @@ class MainScaffold extends ConsumerWidget {
             tooltip: strings.settingsTitle,
             icon: const Icon(Icons.palette_outlined),
             onPressed: () => context.go('/settings'),
+          ),
+          IconButton(
+            tooltip: strings.logoutButton,
+            icon: const Icon(Icons.logout),
+            onPressed: () async {
+              await ref.read(authControllerProvider.notifier).signOut();
+              if (context.mounted) {
+                context.go('/login');
+              }
+            },
           ),
         ],
       ),
