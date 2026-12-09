@@ -4,14 +4,39 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/utils/currency_formatter.dart';
 import '../../core/widgets/main_scaffold.dart';
+import '../../features/auth/presentation/providers/auth_providers.dart';
+import '../../features/auth/presentation/screens/login_screen.dart';
+import '../../features/auth/presentation/screens/register_screen.dart';
 import '../app.dart';
 import '../l10n/app_strings.dart';
 
-/// Fournisseur du routeur GoRouter pour AFRI BUSINESS AI.
+/// Fournisseur du routeur GoRouter avec redirection selon l'état d'authentification.
 final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
+  final authUser = ref.watch(authControllerProvider);
+
   return GoRouter(
-    initialLocation: '/dashboard',
+    initialLocation: '/login',
+    redirect: (context, state) {
+      final location = state.matchedLocation;
+      final isAuthRoute = location == '/login' || location == '/register';
+
+      if (authUser == null && !isAuthRoute) {
+        return '/login';
+      }
+      if (authUser != null && isAuthRoute) {
+        return '/dashboard';
+      }
+      return null;
+    },
     routes: [
+      GoRoute(
+        path: '/login',
+        builder: (context, state) => const LoginScreen(),
+      ),
+      GoRoute(
+        path: '/register',
+        builder: (context, state) => const RegisterScreen(),
+      ),
       ShellRoute(
         builder: (context, state, child) {
           return MainScaffold(
@@ -47,9 +72,7 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
           ),
           GoRoute(
             path: '/account',
-            builder: (context, state) => const _SectionPlaceholderView(
-              sectionKey: 'account',
-            ),
+            builder: (context, state) => const _AccountSummaryView(),
           ),
           GoRoute(
             path: '/settings',
@@ -111,7 +134,7 @@ class _SectionPlaceholderView extends ConsumerWidget {
                   ),
                   const SizedBox(height: 10),
                   Text(
-                    strings.phase3Banner,
+                    strings.phaseBanner,
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 8),
@@ -128,6 +151,59 @@ class _SectionPlaceholderView extends ConsumerWidget {
                           ),
                     ),
                   ],
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _AccountSummaryView extends ConsumerWidget {
+  const _AccountSummaryView();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final user = ref.watch(authControllerProvider);
+    final locale = ref.watch(localeProvider);
+    final strings = AppStrings(languageCode: locale.languageCode);
+
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 600),
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Card(
+            child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    strings.navAccount,
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                          fontWeight: FontWeight.bold,
+                        ),
+                  ),
+                  const SizedBox(height: 12),
+                  if (user != null) ...[
+                    Text(user.fullName, style: const TextStyle(fontWeight: FontWeight.w600)),
+                    const SizedBox(height: 4),
+                    Text(user.email),
+                  ],
+                  const SizedBox(height: 18),
+                  FilledButton.icon(
+                    onPressed: () async {
+                      await ref.read(authControllerProvider.notifier).signOut();
+                      if (context.mounted) {
+                        context.go('/login');
+                      }
+                    },
+                    icon: const Icon(Icons.logout),
+                    label: Text(strings.logoutButton),
+                  ),
                 ],
               ),
             ),
